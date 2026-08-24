@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rocket Earn — Crash Demo</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#07001d;color:#fff;font-family:Arial,sans-serif}
+.app{max-width:430px;margin:auto;min-height:100vh;background:radial-gradient(circle at 50% 18%,#2a0f61,#08001e 68%);padding:16px 14px 30px}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}.logo{font-size:23px;font-weight:900}
+.bal{background:#1b0d42;border:1px solid #ffd21c;border-radius:22px;padding:9px 13px;color:#ffd75a;font-weight:800}
+.card{background:#10072f;border:1px solid #7d35d8;border-radius:18px;padding:15px;margin-bottom:13px;box-shadow:0 0 18px #210746}
+.label{color:#9db0c7;font-size:12px}.balance{font-size:29px;font-weight:900;margin-top:4px}
+.arena{height:305px;position:relative;overflow:hidden;border-radius:15px;background:
+radial-gradient(circle at 20% 80%,#8d38d8 0 1px,transparent 2px),
+radial-gradient(circle at 75% 25%,#b14cff 0 1px,transparent 2px),
+radial-gradient(circle at 52% 65%,#ffffff 0 1px,transparent 2px),
+linear-gradient(160deg,#271053,#09021f 70%);border:1px solid #8b35ff}
+.grid{position:absolute;inset:0;background-image:linear-gradient(#ffffff08 1px,transparent 1px),linear-gradient(90deg,#ffffff08 1px,transparent 1px);background-size:42px 42px}
+.mult{position:absolute;top:24px;left:0;right:0;text-align:center;font-size:53px;font-weight:900;color:#ffd21c;text-shadow:0 0 14px #ff9d00}
+.rocket{position:absolute;left:24%;bottom:31%;font-size:62px;transform:rotate(-18deg);filter:drop-shadow(0 0 14px #ff8a00)}
+.crash{position:absolute;right:12px;top:12px;background:#421927;border:1px solid #8d3c4d;padding:7px 10px;border-radius:12px;color:#ff9aaa;font-weight:800}
+.status{text-align:center;color:#a8b9ca;font-size:13px;margin-top:12px;min-height:20px}
+.countdown{font-size:22px;font-weight:900;color:#ffd75a}
+.live{margin-top:11px;text-align:center;background:#09021f;border:1px solid #6734ad;border-radius:14px;padding:11px}
+.live b{display:block;font-size:27px;color:#58f0a5;margin-top:4px}
+.row{display:grid;grid-template-columns:1.15fr .85fr;gap:10px}.field{background:#09021f;border:1px solid #5e2ca0;border-radius:12px;padding:11px;text-align:center}
+input{width:100%;padding:13px;border-radius:12px;border:1px solid #294967;background:#091827;color:#fff;font-size:16px}
+button{border:0;border-radius:13px;padding:14px;font-weight:900;font-size:17px;cursor:pointer}
+button:disabled{opacity:.55;cursor:not-allowed}.start{background:#13c957;color:#fff}.cancel{background:#efb72d;color:#170f00}.cash{background:#ffd21c;color:#17002e}
+.history{display:flex;gap:7px;flex-wrap:nowrap;overflow:hidden;white-space:nowrap}.pill{padding:7px 9px;border-radius:9px;background:#183049;color:#8ff0c0;font-size:12px}
+.nav{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}.nav div{background:#10263e;padding:12px;border-radius:12px;text-align:center;color:#c3d1df;font-size:12px}
+.small{text-align:center;color:#8296ab;font-size:11px;margin-top:9px}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="top"><div class="logo">🚀 Rocket Earn</div><div class="bal">🪙 <span id="topCoins">500</span></div></div>
+
+  <div class="card">
+    <div class="label">AVAILABLE BALANCE</div>
+    <div class="balance" id="money">₦500.00</div>
+  </div>
+
+<div class="card">
+    <div class="label">RECENT CRASHES</div>
+    <div style="height:9px"></div>
+    <div class="history" id="history"></div>
+  </div>
+
+  <div class="card">
+    <div class="arena">
+      <div class="grid"></div>
+      <div class="mult" id="mult">1.00x</div>
+      <div class="rocket">🚀</div>
+    </div>
+
+    <div class="status" id="status">Next rocket starts in 5 seconds…</div>
+
+    <div class="live">
+      <div class="label">CURRENT CASH-OUT VALUE</div>
+      <b id="liveWin">₦0.00</b>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="label">BET AMOUNT — OPTIONAL</div>
+    <div style="height:8px"></div>
+    <div class="row">
+      <input id="bet" type="number" min="1" step="1" value="50" inputmode="numeric">
+      <button id="action" class="start" type="button">🚀 START</button>
+    </div>
+    <div style="height:10px"></div>
+    <button id="cash" class="cash" style="width:100%" onclick="cashout()" disabled>💰 CASH OUT ₦0.00</button>
+    <div class="small">Demo only — the ₦500 display stays fixed. Bet amount is for the game simulation.</div>
+  </div>
+
+
+  <div class="nav"><div>🚀 Crash</div><div>⚔️ PvP</div><div>🎁 Lucky Spin</div></div>
+</div>
+
+<script>
+const seq=[2.22,1.95,1.99,3.00,1.00,0.00,12.59,3.33,5.78,1.12,1.43,1.23,1.55,1.63,1.79,1.99,5.00,3.99,2.00,0.00,1.03,0.00,1.23,2.23,3.00,3.24,6.79,1.55,2.34,1.55,2.24,1.00,1.00,1.00,25.44];
+
+let sequenceIndex=0;
+let balance=500;
+let countdownTimer=null, flightTimer=null;
+let phase='countdown';
+let target=1, multiplier=1, joined=false, bet=50;
+
+
+const $=id=>document.getElementById(id);
+const money=n=>'₦'+Number(n).toFixed(2);
+function updateBalance(){
+  $('money').textContent=money(balance);
+  $('topCoins').textContent=Math.floor(balance);
+}
+
+function setAction(text, cls, disabled=false){
+  const b=$('action');
+  b.textContent=text;
+  b.className=cls;
+  b.disabled=disabled;
+}
+
+function setCash(text, disabled=true){
+  const b=$('cash');
+  b.textContent=text;
+  b.disabled=disabled;
+}
+
+function updateLive(){
+  const value=joined && phase==='flying' ? bet*multiplier : 0;
+  $('liveWin').textContent=money(value);
+  $('cash').textContent='💰 CASH OUT '+money(value);
+}
+
+function countdown(){
+  clearInterval(countdownTimer);
+  phase='countdown';
+  joined=false;
+  setAction('🚀 START','start',false);
+  setCash('💰 CASH OUT ₦0.00',true);
+  $('mult').textContent='1.00x';
+  $('liveWin').textContent='₦0.00';
+
+  let s=5;
+  $('status').innerHTML='<span class="countdown">Next rocket starts in '+s+' seconds</span>';
+
+  countdownTimer=setInterval(()=>{
+    s--;
+    if(s>0){
+      $('status').innerHTML='<span class="countdown">Next rocket starts in '+s+' seconds</span>';
+    }else{
+      clearInterval(countdownTimer);
+      launch();
+    }
+  },1000);
+}
+
+function launch(){
+  phase='flying';
+  target=seq[sequenceIndex % seq.length];
+  sequenceIndex++;
+  multiplier=1;
+
+
+  $('status').textContent='🚀 Rocket is flying. Join before the next countdown to cash out.';
+  setAction('🚀 START','start',false);
+
+  if(joined) setCash('💰 CASH OUT ₦0.00',false);
+  else setCash('💰 CASH OUT ₦0.00',true);
+
+  clearInterval(flightTimer);
+
+  // Fixed target duration for this demo round.
+  const duration=Math.max(900,(target-1)*1800);
+  const startTime=Date.now();
+
+  flightTimer=setInterval(()=>{
+    const elapsed=Date.now()-startTime;
+    const progress=Math.min(1,elapsed/duration);
+    multiplier=1+(target-1)*progress;
+    $('mult').textContent=multiplier.toFixed(2)+'x';
+    updateLive();
+
+    if(progress>=1){
+      clearInterval(flightTimer);
+      crash();
+    }
+  },50);
+}
+
+function actionClick(){
+  if(phase!=='countdown' || joined) return;
+
+  const input=$('bet');
+  const value=Number(input.value);
+  if(!Number.isFinite(value) || value<=0){
+    input.focus();
+    $('status').textContent='Enter a valid bet amount first.';
+    return;
+  }
+  if(value>balance){
+    input.focus();
+    $('status').textContent='Insufficient balance for that bet.';
+    return;
+  }
+
+  bet=value;
+  balance-=bet;
+  updateBalance();
+
+  joined=true;
+  setAction('✖ CANCEL','cancel',false);
+  $('status').textContent='Bet of '+money(bet)+' entered. You can cancel until the countdown ends.';
+}
+
+function cancel(){
+  if(phase==='countdown' && joined){
+    joined=false;
+    balance+=bet;
+    updateBalance();
+    setAction('🚀 START','start',false);
+    $('status').textContent='Cancelled. Your '+money(bet)+' bet was returned.';
+  }
+}
+
+function cashout(){
+  if(phase!=='flying' || !joined) return;
+
+  const payout=bet*multiplier;
+  joined=false;
+  balance+=payout;
+  updateBalance();
+  setCash('💰 CASH OUT '+money(payout),true);
+  $('liveWin').textContent=money(payout);
+  $('status').textContent='💰 Demo cash-out recorded at '+multiplier.toFixed(2)+'x — '+money(payout);
+}
+
+function crash(){
+  phase='crashed';
+  $('mult').textContent=target.toFixed(2)+'x 💥';
+  $('liveWin').textContent='₦0.00';
+  setCash('💰 CASH OUT ₦0.00',true);
+  setAction('🚀 START','start',true);
+  $('status').textContent='💥 Crash at '+target.toFixed(2)+'x. Next round begins in 5 seconds.';
+
+  const p=document.createElement('span');
+  p.className='pill';
+  p.textContent=target.toFixed(2)+'x';
+  $('history').prepend(p);
+  while($('history').children.length>10){
+    $('history').lastElementChild.remove();
+  }
+
+  setTimeout(countdown,800);
+}
+
+// One reliable handler for START / CANCEL.
+$('action').addEventListener('click', function(){
+  if(phase !== 'countdown'){
+    $('status').textContent='Wait for the next 5-second countdown before joining.';
+    return;
+  }
+  if(joined){
+    cancel();
+  }else{
+    actionClick();
+  }
+});
+
+// Initial history
+seq.slice(0,10).forEach(x=>{
+  const p=document.createElement('span');
+  p.className='pill'; p.textContent=x.toFixed(2)+'x';
+  $('history').appendChild(p);
+});
+
+updateBalance();
+countdown();
+</script>
+</body>
+</html>
